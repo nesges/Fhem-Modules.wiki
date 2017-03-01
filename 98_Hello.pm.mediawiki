@@ -1,0 +1,24 @@
+= Hello =
+
+''Hello'' implements the classical &quot;Hello World&quot; as a starting point for module development. You may want to copy 98_Hello.pm to start implementing a module of your very own. See [http://www.fhemwiki.de/wiki/DevelopmentModuleIntro DevelopmentModuleIntro] for an in-depth instruction to your first module.<br /><br /> '''Define'''
+
+<tt>define &lt;name&gt; Hello &lt;greet&gt;</tt><br /><br /> Example: <tt>define HELLO Hello TurnUrRadioOn</tt><br /><br /> The &quot;greet&quot; parameter has no further meaning, it just demonstrates how to set a so called &quot;Internal&quot; value. See [http://fhem.de/commandref.html#define commandref#define] for more info about the define command.
+
+<br /> '''Set'''<br />
+
+<tt>set &lt;name&gt; &lt;option&gt; &lt;value&gt;</tt><br /><br /> You can ''set'' any value to any of the following options. They're just there to ''get'' them. See [http://fhem.de/commandref.html#set commandref#set] for more info about the set command.<br /><br /> Options:
+
+* ''satisfaction''<br /> Defaults to &quot;no&quot;
+* ''whatyouwant''<br /> Defaults to &quot;can't&quot;
+* ''whatyouneed''<br /> Defaults to &quot;try sometimes&quot;
+
+<br /> '''Get'''<br />
+
+<tt>get &lt;name&gt; &lt;option&gt;</tt><br /><br /> You can ''get'' the value of any of the options described in [https://fhem.de/commandref.html#Helloset paragraph &quot;Set&quot; above]. See [http://fhem.de/commandref.html#get commandref#get] for more info about the get command.
+
+<br /> '''Attributes'''
+
+<tt>attr &lt;name&gt; &lt;attribute&gt; &lt;value&gt;</tt><br /><br /> See [http://fhem.de/commandref.html#attr commandref#attr] for more info about the attr command.<br /><br /> Attributes:
+
+* ''formal'' no|yes<br /> When you set formal to &quot;yes&quot;, all output of ''get'' will be in a more formal language. Default is &quot;no&quot;.
+
