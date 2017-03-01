@@ -1,0 +1,80 @@
+= FireTV =
+
+''FireTV'' is used to remote control a Amazon FireTV device. It is not able to read the currently playing music/movie or other status information, but sending commands to the device. A working copy of ''adb'' is needed.<br /><br /> '''Prerequisites'''
+
+* Activate adb debugging in your fire tv ([http://www.aftvnews.com/how-to-enable-adb-debugging-on-an-amazon-fire-tv-or-fire-tv-stick/ see here])
+* Get ''adb'' for your fhem-server. Depending on your system, you have several options:
+** Win/Mac/Linux: [https://developer.android.com/studio/releases/platform-tools.html Android SDK Platform-Tools]
+** Raspbian: [https://github.com/DeepSilence/adb-arm adb-arm]
+* uses the perl module [http://search.cpan.org/search?query=File%3A%3AMimeInfo&mode=module File::MimeInfo] for some tasks. Installs via ''apt-get install libfile-mimeinfo-perl'' on some systems
+* uses 73_PRESENCE.pm by Markus Bloch for presence-detection (included in Fhem by default)
+
+<br /><br /> '''Define'''
+
+<tt>define &lt;name&gt; FireTV &lt;IP&gt; [&lt;ADB_PATH&gt;] [&lt;PRESENCE_TIMEOUT_ABSENT&gt;] [&lt;PRESENCE_TIMEOUT_PRESENT&gt;] [&lt;PRESENCE_MODE&gt;] [&lt;PRESENCE_ADDRESS&gt;]</tt><br /><br /> or, if 73_PRESENCE.pm is not available:<br /><br /> <tt>define &lt;name&gt; FireTV &lt;IP&gt; [&lt;ADB_PATH&gt;]</tt><br /><br /> Example: <tt>define FIRETV FireTV 192.168.178.66 /usr/local/bin/adb</tt><br /><br /> '''IP''' is the ip-address of your FireTV-device<br /> '''ADB_PATH''' is the full path to your adb-binary. Default: /usr/bin/adb<br /> '''PRESENCE_TIMEOUT_ABSENT''' timeout (in seconds) to the next presence check if the device is absent. Default: 30<br /> '''PRESENCE_TIMEOUT_PRESENT''' timeout (in seconds) to the next presence check if the device is present. Default: &lt;PRESENCE_TIMEOUT_ABSENT&gt;<br /> '''PRESENCE_MODE''' mode for the presence check, see [https://fhem.de/commandref.html#PRESENCE PRESENCE]. Default: lan-ping<br /> '''PRESENCE_ADRESS''' address for the presence check, see [https://fhem.de/commandref.html#PRESENCE PRESENCE]. Default: &lt;IP&gt;<br />
+
+<br /> '''Get'''<br />
+
+* ''adb &lt;COMMAND&gt;''<br /> Execute an adb command on your firetv and return it's response. Try ''adb help''.
+* ''isapprunning &lt;PACKAGE&gt;''<br /> Returns the PID of a running app, or 0 if not running
+* ''packages''<br /> Reads the list of installed packages on your firetv and stores it internally. ''get packages'' is called automatically when the device changes state from absent to present to populate the select-boxes for some other commands (e.g. appstart) in FHEMWEB
+
+'''Set'''<br />
+
+* ''adb &lt;COMMAND&gt;''<br /> Execute an adb command on your firetv. If you need to see the devices response use the ''get'' version of this command instead.
+* ''appstart &lt;PACKAGE&gt;''<br /> Start an app on your firetv. You may read names of installed packages via ''get packages'' (see above)
+* ''appstop &lt;PACKAGE&gt;''<br /> Stop an app on your firetv
+* ''apptoggle &lt;PACKAGE&gt;''<br /> Start/stop an app on your firetv. Start if not running, stop otherwise
+* ''button &lt;BUTTON&gt;''<br /> Send a button-press to your firetv. Possible buttons (in order of appearance on a standard fire remote): up, left, ok, right, down, back, home, menu, prev, playpause, next
+* ''connect''<br /> Connect adb to your firetv. This is done automatically by all defined set/get-commands
+* ''deletefile &lt;PATH&gt;''<br /> Delete a file on your firetv. This command is restricted to files, that where uploaded vie ''upload/uploadandview'' (see below)
+* ''disconnect''<br /> Disconnect adb from your firetv
+* ''install &lt;APK&gt;''<br /> Install (&quot;sideload&quot;) an apk-file on your firetv. APK is a local path on your fhem-server. ''install'' is implemented as a blocking call, don't use it in scripts
+* ''key &lt;KEYCODE&gt;''<br /> Send a standard android keycode to your firetv. You can send [https://developer.android.com/reference/android/view/KeyEvent.html any keycode], but firetv may not understand them all (known to work: KEYCODE_DPAD_UP, KEYCODE_DPAD_DOWN, KEYCODE_DPAD_LEFT, KEYCODE_DPAD_CENTER, KEYCODE_DPAD_RIGHT, KEYCODE_BACK, KEYCODE_HOME, KEYCODE_MENU, KEYCODE_MEDIA_PREVIOUS, KEYCODE_MEDIA_PLAY_PAUSE, KEYCODE_MEDIA_FAST_FORWARD, KEYCODE_WAKEUP, KEYCODE_POWER)
+* ''screen &lt;wakeup|toggle|sleep&gt;''<br /> Set screen to wake up or sleep or toggle between these states
+* ''screenshot''<br /> Take a screenshot and download it to a local tempfile on your fhem-server. Since it may take some seconds to produce a screenshot, this function is implemented nonblocking (iow: no direct feedback). The path to the local tempfile is saved in a reading &quot;screenshot&quot; and may be set by the attribute &quot;screenshotpath&quot;. Screenshots taken while playing a movie/tv-show/etc from amazons library are in general just black. On error the reading &quot;screenshot&quot; is emptied
+* ''search &lt;TEXT&gt;''<br /> Navigate to the search-menu on your firetv, enter text and navigate to the first result
+* ''searchonly &lt;TEXT&gt;''<br /> Navigate to the search-menu on your firetv and enter text
+* ''statusRequest''<br /> Schedules an immediate presence-check
+* ''text &lt;TEXT&gt;''<br /> Send text to your firetv
+* ''uploadandview &lt;PATH:CONTENTTYPE&gt;''<br /> Upload a file to your firetv and view it on screen. The view action is dependend on an arbitrary installed app that handles CONTENTTYPE and is not limited to images. You may omit CONTENTTYPE if you have the perl module File::MimeInfo installed on your system. Such files may be automatically deleted when the attribute ''upviewdeleteafter'' is set (see below)
+* ''upload &lt;PATH&gt;''<br /> Upload a file to your firetv. Such files may be automatically deleted when the attribute ''uploaddeleteafter'' is set (see below)
+* ''view &lt;PATH:CONTENTTYPE&gt;''<br /> View a file on your firetv. The view action is dependend on an arbitrary installed app that handles CONTENTTYPE and is not limited to images. If you have the perl module File::MimeInfo installed on your system, you may replace CONTENTTYPE whith the keyword ''load'': The file will be downloaded to your fhem-server prior viewing it on screen, then (which may take some time and is generally speaking inefficient).
+* ''window &lt;appsetting|fotos|music|settings&gt;''<br /> Activate a named window of the firetv menu.
+
+<br /> '''Attributes'''
+
+* ''holdconnection'' yes|no<br /> &quot;yes&quot; to keep the adb connection open or &quot;no&quot; to close it after every command. Default: no
+* ''screenshotpath'' &lt;PATH&gt;<br /> If ''screenshotpath'' is set to a filename, every new screenshot (see ''set screenshot'') will overwrite that file. If set to a directory, a random file will be created in that directory. If not set, a random file is created in your systems tempdirectory (POSIX tmpnam). Default: not set
+* ''uploaddeleteafter'' &lt;SECONDS&gt;<br /> Files uploaded via ''set upload'' are deleted after SECONDS when set to a positve integer number. Default: not set
+* ''upviewdeleteafter'' &lt;SECONDS&gt;<br /> Files uploaded via ''set uploadandview'' are deleted after SECONDS when set to a positve integer number. Default: not set
+
+'''Inherited from [https://fhem.de/commandref.html#PRESENCE_attr PRESENCE]:'''
+
+* ''absenceThreshold''
+* ''absenceTimeout''
+* ''disable''
+* ''ping_count''
+* ''presenceThreshold''
+* ''presenceTimeout''
+
+'''Other:'''
+
+* [https://fhem.de/commandref.html#do_not_notify do_not_notify]
+* [https://fhem.de/commandref.html#readingFnAttributes readingFnAttributes]
+
+<br /> '''Values of STATE'''
+
+* ''active''<br /> devicestatus is unknown, but a check is running (checked via 73_PRESENCE)
+* ''absent''<br /> device is absent (checked via 73_PRESENCE)
+* ''defined''<br /> device is defined
+* ''disabled''<br /> presence-check is disabled, all other functions may still work
+* ''present''<br /> device is present (checked via 73_PRESENCE)
+
+<br /><br /> The module provides an additional function ''FireTV_Remote()'' which returns html code for a graphic remote control usable in FHEMWEB. Just define a weblink device like:<br /><br /> <tt>define FIRETV_REMOTE weblink htmlCode { FireTV_Remote('FIRETV') }</tt><br /> <tt>define FIRETV_REMOTE weblink htmlCode { FireTV_Remote(DEVICE, ICON, COLLAPSIBLE, DEVICELINK) }</tt><br /><br /> '''Parameters:'''
+
+* DEVICE: Devicename of your FireTV-Device
+* ICON: Icon to display in the upper left corner. Default: it_remote
+* COLLAPSIBLE: If set to a positive value (1), the remote is displayed collapsed and will expand after clicking it's icon. Default: not set
+* DEVICELINK: If not set, the Remote has a clickable title which links to the controlled device. If set to &quot;0&quot; it has no title. If set to any other value, that value will be used as clickable title. Default: not set
+
