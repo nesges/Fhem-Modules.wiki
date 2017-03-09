@@ -45,6 +45,7 @@
 <br /> '''Attributes'''
 
 * ''holdconnection'' yes|no<br /> &quot;yes&quot; to keep the adb connection open or &quot;no&quot; to close it after every command. Default: no
+* ''remotehtml'' &lt;HTML&gt;<br /> HTML to add to the output of FireTV_Remote() ([https://fhem.de/commandref.html#FireTV_FireTV_Remote see below])
 * ''screenshotpath'' &lt;PATH&gt;<br /> If ''screenshotpath'' is set to a filename, every new screenshot (see ''set screenshot'') will overwrite that file. If set to a directory, a random file will be created in that directory. If not set, a random file is created in your systems tempdirectory (POSIX tmpnam). Default: not set
 * ''uploaddeleteafter'' &lt;SECONDS&gt;<br /> Files uploaded via ''set upload'' are deleted after SECONDS when set to a positve integer number. Default: not set
 * ''upviewdeleteafter'' &lt;SECONDS&gt;<br /> Files uploaded via ''set uploadandview'' are deleted after SECONDS when set to a positve integer number. Default: not set
@@ -71,10 +72,14 @@
 * ''disabled''<br /> presence-check is disabled, all other functions may still work
 * ''present''<br /> device is present (checked via 73_PRESENCE)
 
-<br /><br /> The module provides an additional function ''FireTV_Remote()'' which returns html code for a graphic remote control usable in FHEMWEB. Just define a weblink device like:<br /><br /> <tt>define FIRETV_REMOTE weblink htmlCode { FireTV_Remote('FIRETV') }</tt><br /> <tt>define FIRETV_REMOTE weblink htmlCode { FireTV_Remote(DEVICE, ICON, COLLAPSIBLE, DEVICELINK) }</tt><br /><br /> '''Parameters:'''
+<br /><br /> '''FireTV_Remote()'''
+
+The module provides an additional function ''FireTV_Remote()'' which returns html code for a graphic remote control usable in FHEMWEB. Just define a weblink device like:<br /><br /> <tt>define FIRETV_REMOTE weblink htmlCode { FireTV_Remote('FIRETV') }</tt><br /> <tt>define FIRETV_REMOTE weblink htmlCode { FireTV_Remote(DEVICE, ICON, COLLAPSIBLE, DEVICELINK) }</tt><br /><br /> '''Parameters:'''
 
 * DEVICE: Devicename of your FireTV-Device
 * ICON: Icon to display in the upper left corner. Default: it_remote
 * COLLAPSIBLE: If set to a positive value (1), the remote is displayed collapsed and will expand after clicking it's icon. Default: not set
 * DEVICELINK: If not set, the Remote has a clickable title which links to the controlled device. If set to &quot;0&quot; it has no title. If set to any other value, that value will be used as clickable title. Default: not set
+
+<br /> The content of the attribute ''remotehtml'' is added at the end of FireTV_Remote() output. If the content is wrapped in curly brackets it is interpreted as perl-code. The output is structured in a three-column table-layout. Here is an example of how to add some additional buttons to the remote:<br /> <tt>    {         my $device = 'FIRETV';         my $cmd = &quot;FW_cmd('$FW_ME$FW_subdir?XHR=1&amp;cmd.$device=set $device &quot;;              return &quot;&lt;tr&gt;&lt;td colspan='3'&gt;&lt;hr&gt;&lt;/td&gt;&lt;/tr&gt;                 &lt;tr&gt;                     &lt;td&gt;&lt;a onClick=\&quot;$cmd appstart org.xbmc.kodi')\&quot;&gt;&quot;.FW_makeImage(&quot;kodi&quot;, &quot;Kodi&quot;, &quot;rc-button&quot;).&quot;&lt;/a&gt;&lt;/td&gt;                     &lt;td&gt;&lt;a onClick=\&quot;$cmd appstart com.spotify.tv.android')\&quot;&gt;&quot;.FW_makeImage(&quot;spotify&quot;, &quot;Spotify&quot;, &quot;rc-button&quot;).&quot;&lt;/a&gt;&lt;/td&gt;                     &lt;td&gt;&lt;a onClick=\&quot;$cmd appstart tv.twitch.android.viewer')\&quot;&gt;&quot;.FW_makeImage(&quot;twitch&quot;, &quot;twitch&quot;, &quot;rc-button&quot;).&quot;&lt;/a&gt;&lt;/td&gt;                 &lt;/tr&gt;                 &lt;tr&gt;                     &lt;td&gt;&lt;a onClick=\&quot;$cmd screen sleep')\&quot;&gt;&quot;.FW_makeImage(&quot;rc_TV\@red&quot;, &quot;sleep&quot;, &quot;rc-button&quot;).&quot;&lt;/a&gt;&lt;/td&gt;                     &lt;td&gt;&lt;a onClick=\&quot;$cmd screen wakeup')\&quot;&gt;&quot;.FW_makeImage(&quot;rc_TV&quot;, &quot;wakeup&quot;, &quot;rc-button&quot;).&quot;&lt;/a&gt;&lt;/td&gt;                     &lt;td&gt;&lt;a onClick=\&quot;$cmd window settings')\&quot;&gt;&quot;.FW_makeImage(&quot;rc_SETUP&quot;, &quot;settings&quot;, &quot;rc-button&quot;).&quot;&lt;/a&gt;&lt;/td&gt;                 &lt;/tr&gt;&quot;;     }</tt>
 
